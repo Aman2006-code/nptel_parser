@@ -15,11 +15,19 @@ This repository contains a Python script designed to automatically parse and rec
 *   **Graph plotting:** The calculated parameters are employed to plot a graph for better picture of all courses concerned
 
 ## How It Works
+The script works with both manual input and bulk doc input. For doc input the subject names should be seperated by new lines.
+1. **Source data** : For the very first running of the script, it writes the details of every course, course id and institute offering the course into a json file scrapped from NPTEL official website. To update with the latest details just delete the '*courses.json*' file and run the script.
+2. **Input** : It either assumes bulk txt input or manual one by one input. For txt input each line is treated as a subject name (same goes with manual input)
+3. **Mapping to course data** : Each subject is mapped with its name in the courses.json to find the course id in case of multiple courses the script promt to user input of institute id for identification
+4. **Data extraction** : The statistics data is extracted from NPTEL database using api calls using the respective *course id* and added to a list of results
+5. **Parameter calculation** : The extracted stastics are employed to calculate other mathematical parameters and a weighted score.
+6. **Excel addition** : on completion of input data the result list is populated with courses with their statistics properly mapped, this is added to an excel sheet
+7. **Plotting** : Relevant mathematical parameters from the stored list is used to plot for each subject.
 
 
 ## Usage
 
-## 0. Pre-Requisites
+### 0. Pre-Requisites
 After forking the repo get a python virtual enviornment and install the pre requisites by running:
 ```bash
 pip install -r requirements.txt
