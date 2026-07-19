@@ -41,7 +41,18 @@ Run the script in your terminal environment. It will prompt you to enter the raw
 python nptel_parser.py
 ```
 
-### 2. Example Input
+### 2. Input format
+```text
+Do you have a subject list in .txt format ? (Y/n): 
+```
+**IF NO Script will proceed to promt manual input**
+NOTE : If yes the script will look for any *subject.txt* files in the directory if found it will proceed with it and after processing it will promt to ask whether you have more subjects to add
+```text
+Do you want to add more subjects? (y/N): 
+```
+if No it will proceed to give output if Yes it will proceed to get input
+
+### 3. Manual Input
 
 ```text
 Enter Subject: Principles Of Economics
@@ -53,7 +64,7 @@ Y -> for adding more subjects
 n -> gives the final output
 ```
 
-### 3. Output
+### 4. Output
 
 The script maps the extracted variables and outputs an excel file.
 It also calculates parameters for analyses and outputs a graph in png format.
