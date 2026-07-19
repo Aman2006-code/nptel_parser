@@ -57,7 +57,7 @@ if No it will proceed to give output if Yes it will proceed to get input
 ```text
 Enter Subject: Principles Of Economics
 ```
-After the script processes...
+After the script processes..
 ```text
 Do you want to add another subject? (Y/n): 
 Y -> for adding more subjects
