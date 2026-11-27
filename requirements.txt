@@ -3,3 +3,5 @@ openpyxl
 matplotlib
 requests
 beautifulsoup4
+Flask
+sqlalchemy

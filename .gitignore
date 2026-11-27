@@ -1,7 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+
+instance/
+
 *.png
 *.xlsx
-*.xlsx
-venv/
-__pycache__
+
+.env
+.env.*
+
 *.json
-*.txt
