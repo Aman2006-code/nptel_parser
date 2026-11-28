@@ -1,103 +1,29 @@
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>NPTEL Search</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 
 <body>
 
     <h2>Search NPTEL Courses</h2>
 
-    <input
-        type="text"
-        id="search"
-        placeholder="Search courses..."
-        autocomplete="off"
-    >
+    <h3>Selected Subjects</h3>
+
+    <input type="text" id="search"
+           placeholder="Search courses..."
+           autocomplete="off">
+
+    <div id="selected"></div>
 
     <div id="suggestions"></div>
 
-    <script>
-        const search = document.getElementById("search");
-        const suggestions = document.getElementById("suggestions");
-
-        let timeout;
-        let controller;
-
-        search.addEventListener("input", () => {
-
-            clearTimeout(timeout);
-
-            const query = search.value.trim();
-
-            suggestions.replaceChildren();
-
-            if (query.length < 2) return;
-
-            timeout = setTimeout(async () => {
-
-                if (controller) controller.abort();
-
-                controller = new AbortController();
-
-                try {
-                    const response = await fetch(
-                        `/suggest?q=${encodeURIComponent(query)}`,
-                        { signal: controller.signal }
-                    );
-
-                    if (!response.ok) {
-                        throw new Error("Search request failed");
-                    }
-
-                    const courses = await response.json();
-
-                    // Ignore outdated search results
-                    if (search.value.trim() !== query) return;
-
-                    suggestions.replaceChildren();
-
-                    courses.forEach(course => {
-
-                        const item = document.createElement("button");
-                        item.type = "button";
-
-                        const title = document.createElement("strong");
-                        title.textContent = course.title;
-
-                        const institute = document.createElement("small");
-                        institute.textContent = course.institute;
-
-                        item.append(title, document.createElement("br"), institute);
-
-                        item.addEventListener("click", () => {
-
-                            search.value = course.title;
-                            suggestions.replaceChildren();
-
-                            window.location.href =
-                                `/look_up?course_name=${encodeURIComponent(course.title)}&institute=${encodeURIComponent(course.institute)}`;
-
-                        });
-
-                        suggestions.appendChild(item);
-
-                    });
-
-                    if (courses.length === 0) {
-                        suggestions.textContent = "No courses found";
-                    }
-
-                } catch (error) {
-                    if (error.name !== "AbortError") {
-                        console.error(error);
-                    }
-                }
-
-            }, 150);
-
-        });
-    </script>
+    <div id="data"></div>
+    <div id="plot"></div>
 
 </body>
 </html>

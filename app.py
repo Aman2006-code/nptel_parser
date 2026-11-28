@@ -1,9 +1,15 @@
+
 from flask import Flask, jsonify, request
 from sqlalchemy import or_, case
 from flask.templating import render_template
-from models import Course,db
-from services.utils import abbrivate_subject, add_parameters, average_stat, get_course_id, get_course_stats, get_courses
-
+from models import Course, db
+from services.utils import (
+    abbrivate_subject,
+    add_parameters,
+    average_stat,
+    get_course_stats,
+    get_courses
+)
 
 app = Flask(__name__)
 
@@ -14,22 +20,20 @@ db.init_app(app)
 
 course_list = []
 
-
 with app.app_context():
     db.create_all()
+
     count = db.session.query(Course).count()
+
     if count == 0:
-        empty_dataBase = True
-    else:
-        empty_dataBase = False
-    if empty_dataBase:
         data = get_courses()
+
         for (key, values) in data.items():
             for course in values:
                 temp = Course(
-                    course_id = course['id'],
-                    title = key,
-                    institute = course['institute']
+                    course_id=course['id'],
+                    title=key,
+                    institute=course['institute']
                 )
                 course_list.append(temp)
 
@@ -77,23 +81,23 @@ def suggest():
         for course in courses
     ])
 
-@app.route('/look_up')
-def look_up():
-    course_name = request.args.get('course_name', '').strip()
-    institute = request.args.get('institute', '').strip()
 
-    course_id = get_course_id(course_name, institute)
+@app.route('/look_up/<course_id>')
+def look_up(course_id):
 
-    if course_id is None:
-        return "Course not found", 404
+    course = Course.query.filter_by(course_id=course_id).first()
+
+    if course is None:
+        return jsonify({"error": "Course not found"}), 404
 
     stat = get_course_stats(course_id)
-    course_abbr = abbrivate_subject(course_name)
+    course_abbr = abbrivate_subject(course.title)
 
     res = average_stat(stat)
-    res = add_parameters(res, course_name, course_abbr)
+    res = add_parameters(res, course.title, course_abbr)
 
-    return res
+    return jsonify(res)
+
 
 if __name__ == '__main__':
     app.run(debug=True)
