@@ -1,7 +1,6 @@
-
-const search = document.getElementById("search");
-const suggestions = document.getElementById("suggestions");
-const selected = document.getElementById("selected");
+const search = document.getElementById("search");                   // Search term
+const suggestions = document.getElementById("suggestions");         // Suggestion Block
+const selected = document.getElementById("selected");               // Selected from suggestion block
 
 // Load saved subjects
 const selected_subjects = JSON.parse(
@@ -15,11 +14,12 @@ function saveSubjects() {
     );
 }
 
+// Loads the data base info
 function renderSubjects() {
     selected.innerHTML = "";
 
     Object.entries(selected_subjects).forEach(([id, subject]) => {
-
+        // For Subject Title,ID and Institute
         const box = document.createElement("div");
         box.className = "subject";
 
@@ -29,6 +29,7 @@ function renderSubjects() {
             <p>Institute: ${subject.institute}</p>
         `;
 
+      // For displaying statistical data about respective subjects
         const data = document.createElement("pre");
         data.textContent = JSON.stringify(subject.data, null, 2);
 
@@ -49,6 +50,7 @@ function renderSubjects() {
 
 renderSubjects();
 
+// Searching the typed input
 search.addEventListener("input", async () => {
 
     const query = search.value.trim();
@@ -56,6 +58,7 @@ search.addEventListener("input", async () => {
 
     if (query.length < 2) return;
 
+    // Look up for Course ID & Institute offering the course from the iput keyword
     const response = await fetch(
         `/suggest?q=${encodeURIComponent(query)}`
     );
@@ -74,6 +77,7 @@ search.addEventListener("input", async () => {
 
             if (selected_subjects[id]) return;
 
+            // Loads the complete statistical data of a selected course from drop down list of suggestions.
             const response = await fetch(`/look_up/${id}`);
 
             if (!response.ok) {
@@ -83,6 +87,7 @@ search.addEventListener("input", async () => {
 
             const data = await response.json();
 
+            // Title, Institute and data are saved as sets in local storage
             selected_subjects[id] = {
                 name: course.title,
                 institute: course.institute,
