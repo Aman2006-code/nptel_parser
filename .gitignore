@@ -1,13 +1,36 @@
+# Python environments and bytecode
 .venv/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
 
-instance/
-
-*.png
-*.xlsx
-
+# Local configuration and secrets
 .env
 .env.*
+!.env.example
 
-*.json
+# Local database and generated artifacts
+instance/
+*.db
+*.sqlite
+*.sqlite3
+/output/
+/courses.json
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
