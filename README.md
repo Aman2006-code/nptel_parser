@@ -1,4 +1,5 @@
 # NPTEL Course Comparison
+Live Demo — nptelens.onrender.com
 
 A Flask application for finding NPTEL courses, comparing published course statistics, and reviewing an estimate called the **Course Fit Index**. The app is a decision-support tool; its score is based on historical course statistics and does not predict an individual learner's outcome.
 
