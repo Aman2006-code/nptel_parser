@@ -7,7 +7,9 @@ A Flask application for finding NPTEL courses, comparing published course statis
 - Search courses by title or institute and add courses to a comparison.
 - Compare course statistics with bar charts or key performance-rate line charts.
 - Keep selected courses in the current browser's `localStorage`.
+- Remove individual selections or clear the full selected-course list.
 - Add multiple courses from an editable upload preview or manual two-column entry.
+- Track bulk imports with live progress, match counts, and failure updates.
 - Match bulk entries by exact course title and institute (case-insensitive).
 
 ## Requirements

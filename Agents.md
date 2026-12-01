@@ -13,7 +13,8 @@
 
 - Read existing code and tests before changing behavior; keep changes focused.
 - Keep uploaded data in memory, retain the 5 MiB upload cap, 100-course limit, and 255-character field limit unless the product requirement explicitly changes them.
-- Do not make network calls during module import or automated tests. Mock NPTEL requests and use the explicit `init-catalog` command for catalog downloads.
+- Application import creates the schema and loads the catalog from NPTEL only when the database is empty. Automated tests must use an in-memory database and mock the catalog fetch before importing `app`.
+- Preserve existing course records; catalog initialization must not replace a populated database.
 - Preserve JSON error responses and meaningful HTTP status codes for API failures.
 - Keep generated databases, local secrets, and virtual environments out of version control.
 - Update README/API documentation and tests when changing routes, upload formats, limits, or score calculations.

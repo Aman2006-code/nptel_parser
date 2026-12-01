@@ -1,12 +1,13 @@
-import json
+import logging
 import re
 
-import matplotlib.pyplot as plt
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from models import db,Course
+from models import Course
+
+logger = logging.getLogger(__name__)
 
 # For Excel
 header = [
@@ -83,15 +84,11 @@ def abbrivate_subject(subject_name):
 def get_course_stats(course_id):
     url = f"https://nptel.ac.in/api/stats/{course_id}"
     try:
-        response = requests.get(url)
-        if response.status_code == 200:
-            posts = response.json()
-            return posts
-        else:
-            print(f"Error: {response.status_code}")
-            return None
-    except Exception as e:
-        print(f"Error: {e}")
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        return response.json()
+    except (requests.RequestException, ValueError) as error:
+        logger.warning("Unable to load statistics for course %s: %s", course_id, error)
         return None
 
 
@@ -107,7 +104,7 @@ def get_course_id(course_name, institute):
 # For calculating the mean in case of data from multiple years available
 def average_stat(stat):
     if not stat.get("data") or len(stat["data"]) == 0:
-        print("No statistical data available for this course on NPTEL.")
+        logger.info("No statistical data available for this course on NPTEL.")
         return None
     # Cleaning
     course_stats = stat["data"][0]["run_wise_stats"]
@@ -118,7 +115,7 @@ def average_stat(stat):
     if df:
         return df
     else:
-        print("Corrupt data")
+        logger.warning("NPTEL returned an empty statistics table.")
         return None
 
 
@@ -126,6 +123,8 @@ def average_stat(stat):
 def add_parameters(result, subject, abbr):
     res = result.copy()
     registered = res["Registered"]
+    if registered <= 0:
+        raise ValueError("Registered learner count must be greater than zero.")
 
     res["cert_percent"] = (res["Certified"] / registered) * 100
     res["gold_percent"] = (res["Gold"] / registered) * 100
