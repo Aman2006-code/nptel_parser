@@ -5,6 +5,7 @@
     <title>NPTEL Search</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-4.3.1.min.js"></script>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 
@@ -22,8 +23,45 @@
 
     <div id="selected"></div>
 
+    <div class="chart-controls">
+        <div class="chart-toggle" role="group" aria-label="Chart type">
+            <button id="bar-chart-toggle" type="button" aria-pressed="true">Bar chart</button>
+            <button id="line-chart-toggle" type="button" aria-pressed="false">Line chart</button>
+        </div>
+
+        <div id="statistic-control" class="statistic-control">
+            <label for="parameter">Statistic:</label>
+            <select id="parameter" class="parameter-select">
+                <option value="score">Score</option>
+                <option value="average">Average</option>
+                <option value="max_mark">Maximum Mark</option>
+                <option value="min_mark">Minimum Mark</option>
+                <option value="standard_deviation">Std. Deviation</option>
+                <option value="cert_percent">Certification %</option>
+                <option value="gold_percent">Gold %</option>
+                <option value="success_percent">Success %</option>
+                <option value="performance_percent">Performance %</option>
+                <option value="Enrolled">Enrolled</option>
+                <option value="Registered">Registered</option>
+                <option value="Participation">Participation</option>
+                <option value="Certified">Certified</option>
+                <option value="Success">Success</option>
+                <option value="Elite">Elite</option>
+                <option value="Gold">Gold</option>
+                <option value="Silver">Silver</option>
+                <option value="Toppers">Toppers</option>
+            </select>
+        </div>
+    </div>
+
     <div id="data"></div>
     <div id="plot"></div>
+
+    <footer class="scoring-note">
+        The score is calculated from course parameters to help compare NPTEL courses.
+        Treat it as a context-specific guide, not a universal ranking: an ideal course
+        depends on your goals and priorities.
+    </footer>
 
 </body>
 </html>
