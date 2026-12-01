@@ -1,8 +1,19 @@
-*.png
-*.xlsx
-*.xlsx
+# Python environments and bytecode
+.venv/
 venv/
-__pycache__
-*.json
-*.txt
+env/
+__pycache__/
+*.py[cod]
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local database and generated artifacts
 instance/
+*.db
+*.sqlite
+*.sqlite3
+
+
