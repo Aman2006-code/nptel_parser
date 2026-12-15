@@ -4,6 +4,9 @@ import re
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
+import json
+from urllib.parse import urlparse, parse_qs
+
 
 from models import Course
 
@@ -27,30 +30,89 @@ header = [
 ]
 
 
+
 def get_courses():
-    res = requests.get("https://nptel.ac.in/courses/", timeout=20)
-    res.raise_for_status()
+    url = "https://nptel.ac.in/courses"
 
-    soup = BeautifulSoup(res.content, "html.parser")
-    content = soup.find("script")
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
 
-    if not content:
-        raise ValueError("Unable to find course data script")
+    soup = BeautifulSoup(response.content, "html.parser")
 
-    pattern = r'id:(\d+),\s*title:"([^"]+)".*?instituteName:"([^"]+)"'
-    pairs = re.findall(pattern, content.text)
+    # Extract structured course catalogue
+    script = soup.find("script", id="catalogue-data")
 
-    if not pairs:
-        raise ValueError("Course data is empty")
+    if script is None:
+        raise ValueError("NPTEL catalogue-data not found")
+
+    records = json.loads(script.get_text())
+
+    if not isinstance(records, list) or not records:
+        raise ValueError("NPTEL course catalogue is empty")
+
+    # Extract institute ID-to-name mapping from filters
+    institutes = {0: "Unknown Institute"}
+
+    for link in soup.find_all("a", href=True):
+        params = parse_qs(
+            urlparse(link["href"]).query
+        )
+
+        values = params.get("institute", [])
+
+        if len(values) != 1 or not values[0].isdigit():
+            continue
+
+        institute_id = int(values[0])
+        label = link.get_text(" ", strip=True)
+
+        # Remove the course count at the end
+        name = re.sub(r"\s*[\d,]+$", "", label).strip()
+
+        if name:
+            institutes.setdefault(institute_id, name)
+
+    if not institutes:
+        raise ValueError("Institute mapping not found")
 
     course_map = {}
+    seen = set()
+    missing_institutes = set()
 
-    for course_id, title, institute in pairs:
-        title = title.replace("NOC:", "").strip()
+    for record in records:
+        course_id, title, _, institute_id = record[:4]
+
+        if course_id in seen:
+            continue
+
+        seen.add(course_id)
+
+        title = title.removeprefix("NOC:").strip()
+        institute = institutes.get(institute_id)
+
+        if institute is None:
+            missing_institutes.add(institute_id)
+            continue
+
         course_map.setdefault(title, []).append({
-            "id": int(course_id),
+            "id": str(course_id),
             "institute": institute
         })
+
+    if missing_institutes:
+        raise ValueError(
+            f"Unmapped institute IDs: {missing_institutes}"
+        )
+
+    if not course_map:
+        raise ValueError("Course data is empty")
+
+    logger.info(
+        "Loaded %s courses across %s institutes",
+        sum(len(courses) for courses in course_map.values()),
+        len(institutes)
+    )
+
     return course_map
 
 
@@ -81,14 +143,94 @@ def abbrivate_subject(subject_name):
         return subject_name
 
 
+
 def get_course_stats(course_id):
-    url = f"https://nptel.ac.in/api/stats/{course_id}"
+    url = f"https://nptel.ac.in/courses/{course_id}?tab=stats"
+
     try:
         response = requests.get(url, timeout=20)
         response.raise_for_status()
-        return response.json()
+
+        soup = BeautifulSoup(response.content, "html.parser")
+
+        aliases = {
+            "timeline": "Timeline",
+            "course id": "noc_courseid",
+            "minimum mark": "min_mark",
+            "maximum mark": "max_mark",
+            "average": "average",
+            "standard deviation": "standard_deviation",
+        }
+
+        aliases.update({
+            name.lower(): name for name in header
+        })
+
+        required = set(header) | {
+            "Timeline", "noc_courseid"
+        }
+
+        for table in soup.find_all("table"):
+            rows = table.find_all("tr")
+
+            if not rows:
+                continue
+
+            columns = [
+                cell.get_text(" ", strip=True).lower()
+                for cell in rows[0].find_all(["th", "td"])
+            ]
+
+            columns = [
+                aliases.get(col, col) for col in columns
+            ]
+
+            if not required.issubset(columns):
+                continue
+
+            records = []
+
+            for row in rows[1:]:
+                cells = [
+                    cell.get_text(" ", strip=True)
+                    for cell in row.find_all("td")
+                ]
+
+                if len(cells) != len(columns):
+                    continue
+
+                record = dict(zip(columns, cells))
+
+                try:
+                    for key in header:
+                        record[key] = float(
+                            record[key].replace(",", "")
+                        )
+                except ValueError:
+                    continue
+
+                records.append({
+                    key: record[key] for key in required
+                })
+
+            if records:
+                return {
+                    "data": [{
+                        "run_wise_stats": records
+                    }]
+                }
+
+        logger.warning(
+            "No statistics table found for course %s",
+            course_id
+        )
+        return None
+
     except (requests.RequestException, ValueError) as error:
-        logger.warning("Unable to load statistics for course %s: %s", course_id, error)
+        logger.warning(
+            "Unable to load statistics for course %s: %s",
+            course_id, error
+        )
         return None
 
 
