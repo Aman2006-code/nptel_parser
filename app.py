@@ -1,5 +1,6 @@
-
 import os
+import json
+from pathlib import Path
 
 from flask import Flask, jsonify, request
 from sqlalchemy import or_, case, func
@@ -33,7 +34,11 @@ def initialize_catalog():
     if count:
         return 0
 
-    data = get_courses()
+    snapshot = Path(app.root_path) / "courses.json"
+
+    with snapshot.open(encoding="utf-8") as f:
+   	 data = json.load(f)
+
     course_list = [
         Course(
             course_id=str(course["id"]),
@@ -50,9 +55,6 @@ def initialize_catalog():
     db.session.commit()
     return len(course_list)
 
-
-with app.app_context():
-    initialize_catalog()
 
 
 @app.cli.command("init-catalog")
